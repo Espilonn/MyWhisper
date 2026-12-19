@@ -112,10 +112,10 @@ internal fun OverlayService.sampleBubbleColor() {
     if (kb.height() <= dp(120)) return
     if (kb.top > screenH - dp(200)) return
     if (kb.bottom > screenH + dp(24)) return
-    lastSampleMs = now
     a11y.sampleKeyboardColor { color ->
         Log.d("VXK", "sample=#${Integer.toHexString(color)}")
         if (color == 0 || color == Bubble.sampled(this)) return@sampleKeyboardColor
+        lastSampleMs = now
         Bubble.setSampled(this, color)
         applyBubbleColor()
     }

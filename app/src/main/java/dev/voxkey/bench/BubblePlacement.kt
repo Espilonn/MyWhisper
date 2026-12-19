@@ -307,8 +307,8 @@ internal fun OverlayService.placeAttached(sc: SurfaceControl, kb: Rect) {
     applyBubbleColor()
     // Capture après la fin de l'animation, avec une seconde chance : pendant la montée, la
     // fenêtre du clavier laisse voir l'application derrière et la médiane prendrait sa couleur.
-    main.postDelayed({ sampleBubbleColor() }, 500)
-    main.postDelayed({ sampleBubbleColor() }, 1300)
+    main.postDelayed({ sampleBubbleColor() }, 900)
+    main.postDelayed({ sampleBubbleColor() }, 1800)
     Log.d("VXK", "place pos=$posX,$posY ecran=$screenBottom haut=$top")
 }
 
