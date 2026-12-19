@@ -278,10 +278,10 @@ class HomeScreen(
     }
 
     /**
-     * Dernières dictées : les plus récentes, puis le lien vers l'historique. La carte s'ajuste à
-     * son contenu : elle affiche autant de lignes que la vue en laisse la place (quatre, deux
-     * dans la vue Mois dont la grille est haute), et s'arrête sur la dernière — jamais de zone
-     * vide sous la dernière ligne, jamais de ligne coupée en deux.
+     * Dernières dictées : les plus récentes, puis le lien vers l'historique. Trois aperçus,
+     * coupés à deux lignes : la hauteur d'une ligne ne dépend pas de la longueur du texte, et
+     * la carte se remplit quel que soit l'onglet de la grille — jamais de zone vide sous la
+     * dernière ligne.
      */
     private fun journal(): LinearLayout {
         val card = ui.card()
@@ -291,14 +291,9 @@ class HomeScreen(
             addView(ui.label(ui.t(R.string.home_latest)), LinearLayout.LayoutParams(0, WRAP, 1f))
             addView(ui.link(ui.t(R.string.home_see_all)) { onOpenHistory() })
         })
-        // Autant de dictées que la vue en laisse la place : la grille de six mois prend plus
-        // de hauteur que celle de la semaine, celle du mois plus encore.
-        val room = when (span) {
-            DayGrid.MONTH -> 1
-            DayGrid.DENSE -> 3
-            else -> 4
-        }
-        val last = Store.dictations().take(room)
+        // Trois aperçus : c'est ce qui tient sous la grille la plus haute (Mois) comme sous la
+        // plus courte (Semaine), sans jamais passer sous le pli.
+        val last = Store.dictations().take(3)
         if (last.isEmpty()) {
             card.addView(ui.meta(ui.t(R.string.home_journal_empty)).apply {
                 gravity = Gravity.CENTER
@@ -310,6 +305,7 @@ class HomeScreen(
                 card.addFull(ui.listRow(
                     title = d.text,
                     over = ui.t(R.string.home_join, relativeStamp(d.ts), ui.q(R.plurals.words, d.words)),
+                    lines = 2,
                 ))
             }
         }

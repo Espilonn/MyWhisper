@@ -55,8 +55,9 @@ object Accent {
     /** Fond teinté à faible opacité derrière une icône accentuée. */
     fun bg(color: Int): Int = (color and 0x00FFFFFF) or 0x26000000
 
-    /** Quatre tons du même accent, du plus terne au plein : l'échelle de la grille de jours. */
-    fun ramp(): IntArray = floatArrayOf(0.18f, 0.40f, 0.66f, 1f)
+    /** Quatre tons du même accent, du plus terne au plein : l'échelle de la grille de jours.
+     *  Le premier ton est déjà franc : un jour à un mot doit se lire « un peu », pas « éteint ». */
+    fun ramp(): IntArray = floatArrayOf(0.42f, 0.60f, 0.79f, 1f)
         .map { mix(Ui.BG, current(), it) }
         .toIntArray()
 

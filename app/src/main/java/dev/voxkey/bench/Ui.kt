@@ -43,8 +43,8 @@ object Ui {
     const val LINE = 0xFF262A33.toInt()
     const val INK = 0xFFF4F5F7.toInt()
     const val MUTED = 0xFF8F96A3.toInt()
-    /** Jour sans dictée dans la grille : visible, mais éteint. */
-    const val OFF = 0xFF232730.toInt()
+    /** Jour sans dictée dans la grille : une tuile visible, mais éteinte. */
+    const val OFF = 0xFF1E2128.toInt()
     const val GOOD = 0xFF5BD67A.toInt()
     const val WARN = 0xFFFF9060.toInt()
     const val GOOD_BG = 0x1F5BD67A
@@ -284,6 +284,8 @@ class UiKit(private val ctx: Context) {
         glyphDesc: String? = null,
         onOpen: (() -> Unit)? = null,
         onGlyph: (() -> Unit)? = null,
+        /** Lignes de texte admises avant la coupure : 4 en liste pleine, 2 en aperçu. */
+        lines: Int = 4,
     ) = LinearLayout(ctx).apply {
         orientation = LinearLayout.HORIZONTAL
         gravity = Gravity.CENTER_VERTICAL
@@ -305,7 +307,7 @@ class UiKit(private val ctx: Context) {
             over?.let { addView(this@UiKit.meta(it)) }
             addView(this@UiKit.heading(title, Ui.INK).apply {
                 textSize = 15f
-                maxLines = 4
+                maxLines = lines
                 ellipsize = android.text.TextUtils.TruncateAt.END
                 if (over != null) setPadding(0, dp(3), 0, 0)
             })
