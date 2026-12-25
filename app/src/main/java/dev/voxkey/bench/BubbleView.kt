@@ -97,21 +97,28 @@ internal fun OverlayService.applyBubbleColor() {
  *
  * Gboard n'expose aucun thème : la seule source est une capture de sa fenêtre, que le
  * système limite en fréquence. La valeur est mémorisée, donc une capture ratée ou refusée
- * laisse simplement le fond précédent.
+ * laisse simplement le fond précédent. [force] court-circuite l'anti-rebond : la seconde
+ * chance de +1800 ms doit pouvoir écraser une première capture réussie mais prise sur une
+ * frame transitoire (clavier pas encore posé, application derrière visible).
  */
-internal fun OverlayService.sampleBubbleColor() {
+internal fun OverlayService.sampleBubbleColor(force: Boolean = false) {
     if (Bubble.mode(this) != Bubble.MODE_KEYBOARD) return
     val now = SystemClock.uptimeMillis()
-    if (now - lastSampleMs < SAMPLE_MS) return
+    if (!force && now - lastSampleMs < SAMPLE_MS) return
     val a11y = VoxkeyAccessibilityService.instance ?: return
     // Le clavier doit être levé : capturé pendant la montée, il n'est pas encore dessiné et
-    // la médiane sort en noir pur.
+    // la capture ne montre que l'application derrière.
     val w = a11y.imeWindow() ?: return
     val kb = w.first
     val screenH = wm.currentWindowMetrics.bounds.height()
     if (kb.height() <= dp(120)) return
     if (kb.top > screenH - dp(200)) return
     if (kb.bottom > screenH + dp(24)) return
+    // Un rect qui couvre presque tout l'écran n'est pas un clavier : la surface IME peut
+    // s'étendre de la barre d'état au bas de l'écran, et la médiane prendrait alors la
+    // couleur dominante de l'application derrière, pas celle du clavier.
+    if (kb.height() > screenH * 0.75) return
+    if (kb.top < screenH * 0.25) return
     a11y.sampleKeyboardColor { color ->
         Log.d("VXK", "sample=#${Integer.toHexString(color)}")
         if (color == 0 || color == Bubble.sampled(this)) return@sampleKeyboardColor
